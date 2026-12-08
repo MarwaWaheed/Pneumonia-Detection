@@ -1,13 +1,13 @@
 # Pneumonia Detection
 
-A bilingual educational interface for a pneumonia classification project. The language switch supports English and Arabic, including right-to-left layout, and remembers the visitor’s preference. The static preview includes animated lungs, local image previews, and clearly labeled examples for both model classifications.
+A bilingual educational interface for a pneumonia classification project. The language switch supports English and Arabic and remembers the visitor’s preference. The website classifies X-rays in the browser using the trained model exported to TensorFlow Lite. Uploaded images remain in the browser.
 
 ## Publish the frontend
 
-- **Vercel** Import this GitHub repository. The included `vercel.json` publishes the `public` folder without a build step. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build)
-- **Render** Create a **Static Site**, connect the GitHub repository, and set **Publish Directory** to `public`. Set **Build Command** to `true` if the form requires a command. [Render static sites](https://render.com/docs/static-sites)
+- **Vercel** Import this GitHub repository. The included `vercel.json` builds the browser runtime with `npm run build` and publishes the `public` folder. [Vercel build configuration](https://vercel.com/docs/builds/configure-a-build)
+- **Render** Create a **Static Site**, connect the GitHub repository, set **Build Command** to `npm install && npm run build`, and set **Publish Directory** to `public`. [Render static sites](https://render.com/docs/static-sites)
 
-The static site previews the user’s image in the browser. Its example scores are preset. The trained model file is required to classify a newly selected image.
+For a local browser build, run `npm install` and `npm run build`, then serve `public/` with a static HTTP server. On the hosted site, the model loads on the first analysis. The optional examples display preset scores and are labeled separately from live results.
 
 ## Run the trained model locally
 

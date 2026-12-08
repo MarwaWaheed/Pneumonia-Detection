@@ -18,6 +18,7 @@ ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/web-model.js": ("web-model.js", "text/javascript; charset=utf-8"),
     "/lungs.webp": ("lungs.webp", "image/webp"),
 }
 

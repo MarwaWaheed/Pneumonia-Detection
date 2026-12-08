@@ -18,7 +18,8 @@ const copy = {
     above: 'The score meets the model’s cutoff for Pneumonia.', below: 'The score falls below the model’s cutoff for Pneumonia.',
     missingRuntime: 'Install model support with Install_Model_Support.cmd and reopen Launch.cmd.',
     failed: 'Analysis failed. Check the image and the model file.', offline: 'The local server could not be reached. Reopen Launch.cmd.',
-    educational: 'For educational use only.',
+    educational: 'For educational use only.', webPrivacy: 'Your image stays in this browser. The model loads the first time you analyze an image.',
+    webModelUnavailable: 'The model could not load. Check your connection and try again.', imageDimensions: 'Choose an image under 25 megapixels.',
   },
   ar: {
     title: 'كشف الالتهاب الرئوي', navigation: 'التنقّل الرئيسي', project: 'عن المشروع', name: 'كشف', detection: 'الالتهاب الرئوي',
@@ -39,7 +40,8 @@ const copy = {
     above: 'الدرجة وصلت للحد اللي عنده النموذج بيختار فئة الالتهاب الرئوي.', below: 'الدرجة أقل من حدّ التصنيف لفئة الالتهاب الرئوي.',
     missingRuntime: 'ثبّتي مكتبات النموذج من Install_Model_Support.cmd، وبعدها افتحي Launch.cmd من جديد.',
     failed: 'التحليل ما اشتغلش. راجعي الصورة وملف النموذج.', offline: 'الاتصال بالسيرفر المحلي اتقطع. افتحي Launch.cmd من جديد.',
-    educational: 'للاستخدام التعليمي فقط.',
+    educational: 'للاستخدام التعليمي فقط.', webPrivacy: 'الصورة بتفضل في المتصفح. الموديل بينزّل نفسه أول مرة تشغّلي التحليل.',
+    webModelUnavailable: 'تحميل الموديل ما كملش. اتأكدي من الإنترنت وجرّبي تاني.', imageDimensions: 'اختاري صورة أقل من 25 ميجابكسل.',
   },
 };
 
@@ -50,6 +52,7 @@ const preview = get('preview');
 const scenario = get('scenario');
 const run = get('run');
 const local = location.protocol === 'http:' && location.hostname === '127.0.0.1';
+const browserInference = !local && ['http:', 'https:'].includes(location.protocol) && typeof predictInBrowser === 'function';
 const state = {
   language: 'en', mode: 'idle', file: null, url: null, busy: false,
   modelReady: false, modelStatus: 'modelMissing', fileError: '', modelName: '',
@@ -67,6 +70,7 @@ function render() {
   document.querySelector('nav').setAttribute('aria-label', tr('navigation'));
   for (const element of document.querySelectorAll('[data-i18n]')) element.textContent = tr(element.dataset.i18n);
   for (const element of document.querySelectorAll('[data-alt]')) element.alt = tr(element.dataset.alt);
+  if (browserInference) document.querySelector('.section-head p').textContent = tr('webPrivacy');
   for (const button of document.querySelectorAll('[data-language]')) button.setAttribute('aria-pressed', String(button.dataset.language === state.language));
 
   get('model-panel').hidden = !local;
@@ -88,7 +92,7 @@ function render() {
   get('classification').textContent = tr(analyzing ? (isExample ? 'sampleLoading' : 'running')
     : result ? classification : isExample ? 'exampleReady' : isImage ? 'imageReady' : 'waiting');
   get('meaning').textContent = analyzing ? '' : tr(state.analysisError || (result ? (classification === 'pneumonia' ? 'above' : 'below')
-    : isExample ? 'readyToTry' : isImage ? (state.modelReady ? 'readyToRun' : 'modelUnavailable') : 'waitingText'));
+    : isExample ? 'readyToTry' : isImage ? (state.modelReady || browserInference ? 'readyToRun' : 'modelUnavailable') : 'waitingText'));
   get('example-label').hidden = !result || !isExample;
   get('loading').hidden = !analyzing;
   get('detail').hidden = !result;
@@ -97,7 +101,7 @@ function render() {
     get('score').value = result.score;
     get('number').textContent = `${result.score.toFixed(2)} / 1`;
   }
-  run.disabled = state.busy || (!isExample && (!isImage || !state.modelReady));
+  run.disabled = state.busy || (!isExample && (!isImage || !(state.modelReady || browserInference)));
 }
 
 async function request(path, file) {
@@ -205,7 +209,7 @@ run.onclick = async () => {
       await new Promise((resolve) => setTimeout(resolve, 350));
       state.result = scenario.value === 'pneumonia' ? {label: 'PNEUMONIA', score: 0.83} : {label: 'NORMAL', score: 0.18};
     } else {
-      state.result = await request('/api/predict', state.file);
+      state.result = browserInference ? await predictInBrowser(preview) : await request('/api/predict', state.file);
     }
   } catch (error) { state.analysisError = copy.en[error.message] ? error.message : 'failed'; }
   finally { state.busy = false; render(); }
