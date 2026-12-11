@@ -1,4 +1,4 @@
-# Pneumonia Detection
+# Pneumonia Detection from Chest X-rays
 
 A bilingual educational interface for a pneumonia classification project. The language switch supports English and Arabic and remembers the visitor’s preference. The website classifies X-rays in the browser using the trained model exported to TensorFlow Lite. Uploaded images remain in the browser.
 
